@@ -1,0 +1,175 @@
+/* responsive.css - Adaptabilidad a Dispositivos Móviles y Tablets */
+
+/* ========================================================
+   TABLET Y PANTALLAS PEQUEÑAS (Hasta 1024px)
+======================================================== */
+@media (max-width: 1024px) {
+  .terminal-layout {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+    height: auto;
+    max-height: none;
+  }
+
+  .terminal-window {
+    height: 480px;
+  }
+
+  .terminal-sidebar {
+    height: auto;
+  }
+
+  .splash-cards-container {
+    gap: 20px;
+  }
+}
+
+/* ========================================================
+   DISPOSITIVOS MÓVILES (Hasta 768px)
+======================================================== */
+@media (max-width: 768px) {
+  /* --- NAVBAR Hamburguesa --- */
+  .header-inner {
+    padding: 0 16px;
+    position: relative;
+  }
+
+  .mobile-menu-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background-color: var(--bg-secondary);
+  }
+
+  /* Ocultar barra horizontal y apilar */
+  .nav-links {
+    position: absolute;
+    top: 70px;
+    left: 0;
+    right: 0;
+    background-color: var(--header-bg);
+    border-bottom: 1px solid var(--border);
+    flex-direction: column;
+    height: auto;
+    padding: 16px;
+    gap: 8px;
+    display: none;
+    box-shadow: var(--shadow-md);
+  }
+
+  .nav-links.active {
+    display: flex;
+  }
+
+  .nav-tab-btn {
+    width: 100%;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  /* --- SECCIÓN 1: COMANDOS --- */
+  .commands-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .search-box-container {
+    max-width: none;
+  }
+
+  .accordion-header {
+    padding: 14px 18px;
+  }
+
+  .accordion-body.open {
+    padding: 16px;
+  }
+
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .card-badges {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* --- SECCIÓN 2: TERMINAL (1 Columna en Mobile) --- */
+  .terminal-layout {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .terminal-window {
+    height: 420px;
+  }
+
+  .terminal-controls {
+    flex-wrap: wrap;
+  }
+
+  .control-btn {
+    flex-grow: 1;
+    justify-content: center;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* --- SECCIÓN 3: QUIZ --- */
+  .flashcard {
+    height: 240px;
+  }
+
+  .flashcard-text {
+    font-size: 1.15rem;
+  }
+
+  .flashcard-ans {
+    font-size: 1.3rem;
+  }
+
+  .mcq-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .mcq-option-btn {
+    padding: 14px 18px;
+    font-size: 13.5px;
+  }
+
+  /* --- SPLASH Y MODAL --- */
+  .splash-overlay {
+    overflow-y: auto;
+    justify-content: flex-start;
+    padding-top: 40px;
+  }
+
+  .splash-title {
+    font-size: 2.2rem;
+  }
+
+  .splash-cards-container {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .splash-card {
+    width: 100%;
+    max-width: 320px;
+    height: 240px;
+  }
+
+  .modal-card {
+    padding: 24px 16px;
+  }
+}

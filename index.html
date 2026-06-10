@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TerminalCoach - Domina tu Consola de Windows y Linux</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Aprende comandos de la línea de comandos de Windows (PowerShell/CMD) y Linux (Bash) con este simulador y quiz educativo e interactivo.">
+  
+  <!-- Google Material Symbols (Icons) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/modal.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="os-windows dark-mode">
+
+  <!-- ========================================================
+       PANTALLA DE BIENVENIDA (SPLASH ONBOARDING)
+  ======================================================== -->
+  <div class="splash-overlay" id="splashScreen">
+    <div class="splash-header">
+      <h1 class="splash-title">TerminalCoach</h1>
+      <p class="splash-subtitle">Aprende comandos de consola de forma divertida, interactiva y 100% simulada.</p>
+    </div>
+    
+    <div class="splash-cards-container">
+      <!-- Tarjeta Windows -->
+      <div class="splash-card win-card" id="winSplashCard">
+        <span class="material-symbols-outlined card-icon">desktop_windows</span>
+        <h2 class="card-title">Windows Terminal</h2>
+        <p class="card-subtitle">PowerShell & CMD</p>
+        <button class="card-select-btn">Seleccionar</button>
+      </div>
+      
+      <!-- Tarjeta Linux -->
+      <div class="splash-card lin-card" id="linSplashCard">
+        <span class="material-symbols-outlined card-icon">terminal</span>
+        <h2 class="card-title">Linux Bash</h2>
+        <p class="card-subtitle">Terminal & Shell</p>
+        <button class="card-select-btn">Seleccionar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       LOVER TRANSITORIO AL CAMBIAR DE SO
+  ======================================================== -->
+  <div class="app-loader" id="appLoader">
+    <div class="spinner"></div>
+    <p class="loader-text font-code-md">Cargando Entorno...</p>
+  </div>
+
+  <!-- ========================================================
+       APLICACIÓN PRINCIPAL
+  ======================================================== -->
+  <div class="app-container" id="appContainer">
+    
+    <!-- NAVBAR PRINCIPAL -->
+    <header>
+      <div class="header-inner">
+        <div class="logo-section">
+          <span class="material-symbols-outlined logo-icon">developer_board</span>
+          <span class="logo-text">TerminalCoach</span>
+        </div>
+        
+        <!-- Pestañas de Navegación -->
+        <nav class="nav-links" id="navLinksContainer">
+          <button class="nav-tab-btn active" data-tab="commands" id="navCommandsBtn">
+            <span class="material-symbols-outlined font-icon-sm">menu_book</span>Comandos
+          </button>
+          <button class="nav-tab-btn" data-tab="terminal" id="navTerminalBtn">
+            <span class="material-symbols-outlined font-icon-sm">terminal</span>Terminal
+          </button>
+          <button class="nav-tab-btn" data-tab="quiz" id="navQuizBtn">
+            <span class="material-symbols-outlined font-icon-sm">emoji_events</span>Quiz
+          </button>
+        </nav>
+        
+        <!-- Acciones en Cabecera (Badges y botones de estado) -->
+        <div class="header-actions">
+          <button class="os-badge" id="osBadgeBtn" title="Cambiar Sistema Operativo">
+            <span class="material-symbols-outlined font-icon-sm" id="osBadgeIcon">desktop_windows</span>
+            <span id="osBadgeText">Windows Terminal</span>
+            <span class="badge-dot"></span>
+          </button>
+          
+          <button class="icon-btn" id="themeToggleBtn" title="Alternar Modo Claro/Oscuro">
+            <span class="material-symbols-outlined">light_mode</span>
+          </button>
+          
+          <button class="icon-btn" id="openSettingsBtn" title="Ajustes">
+            <span class="material-symbols-outlined">settings</span>
+          </button>
+          
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menú">
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- LIENZO GENERAL DE CONTENIDO -->
+    <main class="content-canvas">
+      
+      <!-- ========================================================
+           SECCIÓN 1: biblioteca DE COMANDOS
+      ======================================================== -->
+      <section class="section-view active" id="section-commands" style="display: block;">
+        <div class="commands-header">
+          <div class="commands-title">
+            <h2>Biblioteca de Comandos</h2>
+            <p>Aprende sintaxis, descripciones y ejemplos prácticos estructurados por categorías.</p>
+          </div>
+          <div class="search-box-container">
+            <span class="material-symbols-outlined search-icon">search</span>
+            <input type="text" class="search-input" id="commandSearch" placeholder="Buscar comando o tema...">
+          </div>
+        </div>
+        
+        <!-- Acordeones que renderizará commandsRenderer.js -->
+        <div class="commands-accordion-container" id="commandsAccordionContainer"></div>
+      </section>
+
+      <!-- ========================================================
+           SECCIÓN 2: TERMINAL SIMULADA Y AYUDA INTERACTIVA
+      ======================================================== -->
+      <section class="section-view" id="section-terminal" style="display: none;">
+        <div class="terminal-layout">
+          
+          <!-- Lado Izquierdo: Terminal Virtual -->
+          <div class="terminal-wrapper">
+            <div class="terminal-window">
+              <div class="terminal-header">
+                <div class="terminal-dots">
+                  <span class="dot red"></span>
+                  <span class="dot yellow"></span>
+                  <span class="dot green"></span>
+                </div>
+                <div class="terminal-title" id="terminalTitleText">PowerShell</div>
+                <div></div>
+              </div>
+              
+              <!-- Pantalla de la terminal scrollable -->
+              <div class="terminal-screen" id="terminalScreen">
+                <div style="opacity: 0.6; font-size: 13px;">Terminal Coach v2.0.0 [Simulado]</div>
+                <div style="opacity: 0.5; font-size: 12px; margin-bottom: 12px;">Escribe 'help' o 'ayuda' para ver comandos disponibles.</div>
+                
+                <div id="terminalOutput"></div>
+                
+                <div class="terminal-line-input">
+                  <span class="prompt-text" id="terminalPrompt">PS C:\Users\Usuario> </span>
+                  <div class="terminal-input-row" style="flex-grow:1;">
+                    <input type="text" id="terminalInput" autofocus autocomplete="off" spellcheck="false">
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Botones Rápidos de Terminal -->
+            <div class="terminal-controls">
+              <button class="control-btn" id="randomCmdBtn" title="Insertar comando sugerido">
+                <span class="material-symbols-outlined font-icon-sm">casino</span> Comando Aleatorio
+              </button>
+              <button class="control-btn" id="clearTermBtn" title="Limpiar salida de pantalla">
+                <span class="material-symbols-outlined font-icon-sm">delete</span> Limpiar Pantalla
+              </button>
+              <button class="control-btn" id="copyLastCmdBtn" title="Copiar comando anterior al portapapeles">
+                <span class="material-symbols-outlined font-icon-sm">content_copy</span> Copiar Último
+              </button>
+            </div>
+          </div>
+
+          <!-- Lado Derecho: Sidebar de Ayuda, Logros y Estadísticas -->
+          <aside class="terminal-sidebar">
+            <!-- Comandos sugeridos para clickear -->
+            <div class="sidebar-block glass">
+              <h3 class="block-title"><span class="material-symbols-outlined">tips_and_updates</span>Comandos para Probar</h3>
+              <div class="try-commands-tray" id="tryCommandsTray"></div>
+            </div>
+
+            <!-- Estadísticas en tiempo real -->
+            <div class="sidebar-block glass">
+              <h3 class="block-title"><span class="material-symbols-outlined">analytics</span>Tus Estadísticas</h3>
+              <div class="stats-grid">
+                <div class="stat-item">
+                  <span class="stat-val" id="statCmdCount">0</span>
+                  <span class="stat-lbl">Comandos en Sesión</span>
+                </div>
+                <div class="stat-item">
+                  <span class="stat-val" id="statStreak">1</span>
+                  <span class="stat-lbl">Racha en Días</span>
+                </div>
+                <div class="stat-item" style="grid-column: span 2;">
+                  <span class="stat-val" id="statTotalCmds">0</span>
+                  <span class="stat-lbl">Total Comandos Ejecutados</span>
+                </div>
+                <div class="stat-item" style="grid-column: span 2; display:none;">
+                  <span class="stat-val" id="statDirDepth">0</span>
+                  <span class="stat-lbl">Profundidad del VFS</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tip de ayuda -->
+            <div class="tip-box">
+              <p>💡 <strong>Tip del momento:</strong> Puedes utilizar las flechas <strong style="font-family: monospace;">Arriba (↑)</strong> y <strong style="font-family: monospace;">Abajo (↓)</strong> en la terminal para navegar en el historial de comandos ejecutados.</p>
+            </div>
+
+            <!-- Logros desbloqueables -->
+            <div class="sidebar-block glass">
+              <h3 class="block-title"><span class="material-symbols-outlined">workspace_premium</span>Logros</h3>
+              <div class="achievements-list">
+                <div class="achievement-item locked" id="badge1">
+                  <span class="achievement-icon">⭐</span>
+                  <div class="achievement-info">
+                    <p class="achievement-name">Primer Comando</p>
+                    <p class="achievement-desc">Ejecuta tu primer comando simulado.</p>
+                  </div>
+                  <span class="badge-status">🔒</span>
+                </div>
+                <div class="achievement-item locked" id="badge2">
+                  <span class="achievement-icon">🔥</span>
+                  <div class="achievement-info">
+                    <p class="achievement-name">Consolador Activo</p>
+                    <p class="achievement-desc">Ejecuta 10 comandos simulados.</p>
+                  </div>
+                  <span class="badge-status">🔒</span>
+                </div>
+                <div class="achievement-item locked" id="badge3">
+                  <span class="achievement-icon">👑</span>
+                  <div class="achievement-info">
+                    <p class="achievement-name">Maestro de Consola</p>
+                    <p class="achievement-desc">Llega a 50 comandos ejecutados.</p>
+                  </div>
+                  <span class="badge-status">🔒</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+          
+        </div>
+      </section>
+
+      <!-- ========================================================
+           SECCIÓN 3: QUIZ INTERACTIVO
+      ======================================================= -->
+      <section class="section-view" id="section-quiz" style="display: none;">
+        <div class="quiz-section">
+          <div style="text-align:center;">
+            <h2 class="font-headline-lg" style="font-size: 1.8rem; font-weight:800; margin-bottom:6px;">Cuestionario de Aptitud</h2>
+            <p style="color:var(--text-secondary); font-size:14.5px; margin-bottom:16px;">Pon a prueba tus conocimientos sobre comandos y rutas de consola.</p>
+          </div>
+          
+          <!-- Selector de Modo de Cuestionario -->
+          <div class="quiz-selector">
+            <div class="selector-tray">
+              <button class="selector-btn active" id="btnQuizFlash">
+                <span class="material-symbols-outlined font-icon-sm">style</span> Flashcards
+              </button>
+              <button class="selector-btn" id="btnQuizTest">
+                <span class="material-symbols-outlined font-icon-sm">quiz</span> Desafío MCQ
+              </button>
+            </div>
+          </div>
+          
+          <!-- Contenedor del Quiz (Render dinámico por js/quiz.js) -->
+          <div id="quizContainer"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ========================================================
+         MODAL DE AJUSTES (CONFIGURACIÓN)
+    ======================================================== -->
+    <div class="modal-overlay" id="settingsModal">
+      <div class="modal-card glass">
+        
+        <div class="modal-header">
+          <h2>⚙️ Configuración</h2>
+          <button class="material-symbols-outlined modal-close-btn" id="modalCloseSpan">close</button>
+        </div>
+        
+        <div class="modal-body">
+          <!-- Opción 1: Tema -->
+          <div class="setting-item">
+            <label for="themeSelect">Tema de Interfaz</label>
+            <select id="themeSelect" class="setting-select">
+              <option value="dark">🌙 Oscuro (Predeterminado)</option>
+              <option value="light">☀️ Claro</option>
+              <option value="auto">⚙️ Automático (Sigue al sistema)</option>
+            </select>
+          </div>
+          
+          <!-- Opción 2: Animaciones -->
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Animaciones</span>
+              <span class="setting-desc">Efectos de transiciones y slides.</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="animationsToggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+          
+          <!-- Opción 3: Sonidos -->
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">Efectos de Sonido</span>
+              <span class="setting-desc">Ticks de teclado y pitidos de respuesta.</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="soundToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+          
+          <!-- Opción 4: Resetear Progreso -->
+          <div class="setting-item" style="margin-top: 10px;">
+            <label>Restablecer Aprendizaje</label>
+            <button class="reset-btn" id="resetProgress">🔄 Resetear todo mi progreso</button>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button class="modal-btn cancel" id="closeSettings">Cerrar</button>
+          <button class="modal-btn save" id="saveSettings">💾 Guardar cambios</button>
+        </div>
+        
+      </div>
+    </div>
+
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/commandsData.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/commandsRenderer.js"></script>
+  <script src="js/terminal.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
